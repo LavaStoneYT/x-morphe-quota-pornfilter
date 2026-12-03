@@ -28,7 +28,7 @@ public final class TextNormalizer {
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
             if (Character.getType(c) == Character.NON_SPACING_MARK) continue;
-            Character cf = CONFUSE.get(c);
+            String cf = CONFUSE.get(c);
             if (cf != null) { sb.append(cf); continue; }
             Character lt = LEET.get(c);
             if (lt != null) c = lt;

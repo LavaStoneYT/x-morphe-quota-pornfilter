@@ -1,9 +1,14 @@
-package app.morphe.extension.newx.quota;
-import app.morphe.extension.newx.timeline.TimelineModelAccess;
+package app.morphe.extension.newx.timeline;
+import app.morphe.extension.newx.quota.DailyQuotaStore;
+import app.morphe.extension.newx.quota.QuotaCore;
+import app.morphe.extension.newx.quota.QuotaEndCard;
+import app.morphe.extension.newx.quota.QuotaSettings;
+import app.morphe.extension.newx.quota.QuotaState;
 import app.morphe.extension.newx.utils.NewXUtils;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-/** In-app glue: count displayed posts, truncate at quota, signal end card after last post. */
+import java.util.Set;
 public final class QuotaGate {
     private QuotaGate(){}
     public static Object apply(Object items, TimelineModelAccess ma){
@@ -12,17 +17,16 @@ public final class QuotaGate {
         int quota = surface==QuotaCore.Surface.HOME ? QuotaSettings.home() : QuotaSettings.search();
         if(quota<=0) return items;
         List<Object> list=new ArrayList<>(); for(Object o:(Iterable<?>)items) list.add(o);
-        List<String> ids=new ArrayList<>(); List<Object> posts=new ArrayList<>();
+        List<String> ids=new ArrayList<>();
         for(Object o: list){
             Object item = ma.isModuleItem(o)? ma.getModuleItem(o): o;
-            if(item!=null && ma.isPost(item)){ String id=NewXUtils.identifierToString(ma.getPostId(item)); if(id!=null){ ids.add(id); posts.add(o); } }
+            if(item!=null && ma.isPost(item)){ String id=NewXUtils.identifierToString(ma.getPostId(item)); if(id!=null) ids.add(id); }
         }
         QuotaState st=DailyQuotaStore.shared().load(surface);
         QuotaCore.Result r=QuotaCore.apply(ids, st, quota, DailyQuotaStore.today(), surface);
         DailyQuotaStore.shared().save(surface, st);
         if(!r.endCard && r.visibleIds.size()==ids.size()) return items;
-        // rebuild: keep non-post items + visible posts (in order), truncate beyond quota
-        java.util.Set<String> vis=new java.util.HashSet<>(r.visibleIds);
+        Set<String> vis=new HashSet<>(r.visibleIds);
         List<Object> out=new ArrayList<>();
         for(Object o: list){
             Object item = ma.isModuleItem(o)? ma.getModuleItem(o): o;

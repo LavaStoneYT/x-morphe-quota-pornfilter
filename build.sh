@@ -17,6 +17,8 @@ PK=patches/src/main/kotlin/app/crimera/patches/newx
 mkdir -p "$EXT" "$TEST" "$PK" extensions/newx/src/main/res/values
 cp -r "$ROOT/overlay/extensions/newx/src/main/java/app/morphe/extension/newx/pornfilter" "$EXT/"
 cp -r "$ROOT/overlay/extensions/newx/src/main/java/app/morphe/extension/newx/quota" "$EXT/"
+mkdir -p "$EXT/timeline"
+cp -r "$ROOT/overlay/extensions/newx/src/main/java/app/morphe/extension/newx/timeline/." "$EXT/timeline/"
 cp "$ROOT/overlay/extensions/newx/src/main/res/values/strings.xml" extensions/newx/src/main/res/values/
 cp -r "$ROOT/overlay/extensions/newx/src/test/java/app/morphe/extension/newx/pornfilter" "$TEST/"
 cp -r "$ROOT/overlay/extensions/newx/src/test/java/app/morphe/extension/newx/quota" "$TEST/"
