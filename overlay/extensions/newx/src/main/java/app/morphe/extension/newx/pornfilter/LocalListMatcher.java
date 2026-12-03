@@ -103,9 +103,9 @@ public final class LocalListMatcher {
             boolean hit = en.norm.indexOf(' ') < 0 ? tokens.contains(en.norm) : padded.contains(" " + en.norm + " ");
             if (hit) { if (en.explicit) ex.add(en.term); else su.add(en.term); }
         }
-        if (!ex.isEmpty()) return new Result(true, "LOCAL_EXPLICIT", ex);
-        if (su.size() >= 2) return new Result(true, "LOCAL_SUGGESTIVE", su);
         Set<String> all = new HashSet<>(ex); all.addAll(su);
+        if (!ex.isEmpty()) return new Result(true, "LOCAL_EXPLICIT", all);
+        if (su.size() >= 2) return new Result(true, "LOCAL_SUGGESTIVE", all);
         return new Result(false, null, all);
     }
     public static List<Entry> parseTsv(String tsv) {
