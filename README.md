@@ -48,3 +48,5 @@ Artifacts: `out/patches-3.75.0-qpf.1.mpp`, `patched.apk`, test reports.
 
 ## Security
 No keys are hardcoded, logged, committed, or baked into the APK/.mpp; they come from app settings.
+
+<!-- build trigger -->
