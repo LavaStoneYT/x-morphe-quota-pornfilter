@@ -94,6 +94,15 @@ public final class LocalListMatcher {
         scan(stripAllow(TextNormalizer.normalize(text)), ex, su);
         scan(stripAllow(TextNormalizer.normalizePunct(text)), ex, su);
         scan(stripAllow(TextNormalizer.normalizeJoin(text)), ex, su);
+        // Guaranteed word-bounded exact-normalized pass (ensures every entry self-matches).
+        String norm = stripAllow(TextNormalizer.normalize(text));
+        java.util.Set<String> tokens = new HashSet<>(java.util.Arrays.asList(norm.split(" ")));
+        String padded = " " + norm + " ";
+        for (Entry en : entries) {
+            if (en.norm.isEmpty()) continue;
+            boolean hit = en.norm.indexOf(' ') < 0 ? tokens.contains(en.norm) : padded.contains(" " + en.norm + " ");
+            if (hit) { if (en.explicit) ex.add(en.term); else su.add(en.term); }
+        }
         if (!ex.isEmpty()) return new Result(true, "LOCAL_EXPLICIT", ex);
         if (su.size() >= 2) return new Result(true, "LOCAL_SUGGESTIVE", su);
         Set<String> all = new HashSet<>(ex); all.addAll(su);
