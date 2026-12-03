@@ -82,10 +82,7 @@ public final class LocalListMatcher {
         for (String a : allowNorm) { if (!a.isEmpty()) t = t.replace(a, " "); }
         return t;
     }
-    public Result match(String text) {
-        Set<String> ex = new HashSet<>(); Set<String> su = new HashSet<>();
-        if (text == null || text.isEmpty()) return new Result(false, null, ex);
-        String norm = stripAllow(TextNormalizer.normalize(text));
+    private void scan(String norm, Set<String> ex, Set<String> su) {
         String padded = " " + norm + " ";
         int state = 0;
         for (int i = 0; i < padded.length(); i++) {
@@ -98,12 +95,13 @@ public final class LocalListMatcher {
                 if (lb && rb) { if (en.explicit) ex.add(en.term); else su.add(en.term); }
             }
         }
-        String compact = TextNormalizer.compact(stripAllow(text));
-        for (Entry en : entries) {
-            if (!en.explicit) continue;
-            String cw = en.norm.replace(" ", "");
-            if (cw.length() >= 5 && compact.contains(cw)) ex.add(en.term);
-        }
+    }
+    public Result match(String text) {
+        Set<String> ex = new HashSet<>(); Set<String> su = new HashSet<>();
+        if (text == null || text.isEmpty()) return new Result(false, null, ex);
+        scan(stripAllow(TextNormalizer.normalize(text)), ex, su);
+        scan(stripAllow(TextNormalizer.normalizePunct(text)), ex, su);
+        scan(stripAllow(TextNormalizer.normalizeJoin(text)), ex, su);
         if (!ex.isEmpty()) return new Result(true, "LOCAL_EXPLICIT", ex);
         if (su.size() >= 2) return new Result(true, "LOCAL_SUGGESTIVE", su);
         Set<String> all = new HashSet<>(ex); all.addAll(su);

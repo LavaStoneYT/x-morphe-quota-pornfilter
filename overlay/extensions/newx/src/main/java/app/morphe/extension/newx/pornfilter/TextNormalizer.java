@@ -52,4 +52,36 @@ public final class TextNormalizer {
         return b.toString();
     }
     public static String compact(String input) { return normalize(input).replace(" ", ""); }
+
+    /** Punctuation removed within words (spaces kept): f*ck / f.u.c.k -> fuck. */
+    public static String normalizePunct(String input) {
+        if (input == null || input.isEmpty()) return "";
+        String s = input;
+        for (Map.Entry<String,String> e : EMOJI.entrySet()) s = s.replace(e.getKey(), " " + e.getValue() + " ");
+        s = Normalizer.normalize(s, Normalizer.Form.NFKD);
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (Character.getType(c) == Character.NON_SPACING_MARK) continue;
+            Character cf = CONFUSE.get(c); if (cf != null) { sb.append(cf); continue; }
+            Character lt = LEET.get(c); if (lt != null) c = lt;
+            c = Character.toLowerCase(c);
+            if (Character.isLetterOrDigit(c) || Character.isWhitespace(c)) sb.append(c);
+        }
+        return collapseRuns(sb.toString()).replaceAll("\\s+", " ").trim();
+    }
+    /** Join runs of single-letter space-separated tokens: f u c k -> fuck. */
+    public static String normalizeJoin(String input) {
+        String n = normalize(input);
+        if (n.isEmpty()) return "";
+        String[] tok = n.split(" ");
+        StringBuilder out = new StringBuilder(); StringBuilder run = new StringBuilder();
+        for (String t : tok) {
+            if (t.length() == 1) { run.append(t); }
+            else { if (run.length() >= 2) out.append(run).append(' '); else if (run.length()==1) out.append(run).append(' '); run.setLength(0); out.append(t).append(' '); }
+        }
+        if (run.length() >= 2) out.append(run).append(' '); else if (run.length()==1) out.append(run).append(' ');
+        return out.toString().replaceAll(" +", " ").trim();
+    }
+
 }
