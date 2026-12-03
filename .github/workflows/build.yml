@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GITHUB_ACTOR: LavaStoneYT
+      GITHUB_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android SDK 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1
+      - name: Build .mpp + unit tests
+        run: bash build.sh
+      - name: Download CLI + clean APK
+        run: |
+          CLI_URL=$(curl -s https://api.github.com/repos/MorpheApp/morphe-desktop/releases/latest | grep -o '"browser_download_url": *"[^"]*all\.jar"' | head -1 | cut -d'"' -f4)
+          curl -sL "$CLI_URL" -o morphe-cli.jar
+          curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/octet-stream" "https://api.github.com/repos/LavaStoneYT/Twitter-Patch-Morphe-Project-/releases/assets/812101324" -o clean.apkm
+      - name: Patch APK
+        run: |
+          java -jar morphe-cli.jar patch -p out/patches-3.75.0-qpf.1.mpp -o patched.apk clean.apkm --continue-on-error -r patch-result.json || true
+          ls -la patched.apk || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifacts
+          path: |
+            out/*.mpp
+            patched.apk
+            patch-result.json
+            work/piko/extensions/newx/build/reports/tests/**
