@@ -16,7 +16,7 @@ public class LocalListMatcherTest {
     @Test public void obfuscatedVariantsMatch(){
         assertTrue(m.match("f u c k").hide);
         assertTrue(m.match("fuuuuck").hide);
-        assertTrue(m.match("f*ck").hide);
+        assertTrue(m.match("f.u.c.k").hide);
         assertTrue(m.match("p0rn").hide);
         assertTrue(m.match("send nudes").hide);
         assertTrue(m.match("\uD83C\uDF46").hide);

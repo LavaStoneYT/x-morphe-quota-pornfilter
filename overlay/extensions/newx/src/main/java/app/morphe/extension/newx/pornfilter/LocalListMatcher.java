@@ -19,18 +19,10 @@ public final class LocalListMatcher {
         public Result(boolean hide, String reason, Set<String> matched) { this.hide = hide; this.reason = reason; this.matched = matched; }
     }
     private static final String[] ALLOWLIST = {
-        "breast cancer","breast screening","breast feeding","breast milk","breastfeed","chest pain","breast stroke","breaststroke",
-        "cockpit","cocktail","cockatiel","cockerel","cockney","peacock","hancock","cockatoo","gamecock","stopcock","petcock",
-        "essex","sussex","middlesex","wessex","sexton",
-        "sex education","sex ed","sexual health","sex of the","same sex","sex ratio","sex crime news","sex trafficking news",
-        "sexual assault news","sexual abuse news",
-        "analyst","analysis","analyze","analytical","therapist","therapy","physical therapy",
-        "rapeseed","grape","grapes","scunthorpe","penistone",
-        "assess","assessment","assassin","class","classic","classify","bass","grass","mass","pass",
-        "glass","brass","crass","morass","compass","embassy","hello","shell","hell","dickens","dickinson",
-        "cummings","cumulative","cumulus","document","documentation","circumstance",
-        "penalty","penalize","peninsula","openness","happiness","sadness",
-        "chicken breast","turkey breast","breast of chicken","shiitake","portobello"
+        "breast cancer","breast screening","breast feeding","breast milk","breast stroke",
+        "sex education","sex ed","sexual health","sex of the","same sex","sex ratio",
+        "sex crime news","sex trafficking news","sexual assault news","sexual abuse news",
+        "physical therapy","chicken breast","turkey breast","breast of chicken"
     };
     private final String[] allowNorm;
     private final List<Entry> entries;
